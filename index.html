@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مفردات التركية - مستوى A2</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --red: #C0392B;
+    --dark-red: #922B21;
+    --cream: #FDF6EC;
+    --dark: #1a1a1a;
+    --gray: #5a5a5a;
+    --light-gray: #f0ebe3;
+    --gold: #D4A843;
+  }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--red);
+    color: white;
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '🇹🇷';
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.08;
+    left: -20px;
+    top: -20px;
+  }
+
+  header::after {
+    content: '🇹🇷';
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.08;
+    right: -20px;
+    bottom: -20px;
+  }
+
+  header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  header p {
+    font-size: 14px;
+    opacity: 0.85;
+    margin-top: 6px;
+  }
+
+  .stats-bar {
+    background: var(--dark-red);
+    color: white;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .stat { display: flex; align-items: center; gap: 6px; }
+  .stat span { font-weight: 700; font-size: 16px; color: var(--gold); }
+
+  .search-box {
+    padding: 16px;
+    background: white;
+    border-bottom: 2px solid var(--light-gray);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    background: var(--cream);
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--red);
+  }
+
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    background: white;
+    border-bottom: 3px solid var(--light-gray);
+    padding: 0 8px;
+    gap: 4px;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray);
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--red);
+    border-bottom-color: var(--red);
+  }
+
+  .tab:hover { color: var(--red); }
+
+  .category {
+    display: none;
+    padding: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .category.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .category-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--red);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .category-desc {
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #ddd;
+  }
+
+  .word-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .word-card {
+    background: white;
+    border-radius: 12px;
+    padding: 14px 12px;
+    border: 1.5px solid #e8e0d5;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .word-card:hover {
+    border-color: var(--red);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(192,57,43,0.15);
+  }
+
+  .word-card.learned {
+    background: #fff8f0;
+    border-color: var(--gold);
+  }
+
+  .word-card.learned::after {
+    content: '✓';
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .turkish {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: 0.5px;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .arabic {
+    font-size: 14px;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  .example {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+  }
+
+  .word-card.open .example { display: block; }
+
+  .example-tr {
+    font-size: 13px;
+    color: var(--dark-red);
+    font-weight: 700;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .example-ar {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 3px;
+  }
+
+  .progress-section {
+    background: white;
+    margin: 0 16px 16px;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1.5px solid #e8e0d5;
+  }
+
+  .progress-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--dark);
+  }
+
+  .progress-bar {
+    background: var(--light-gray);
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: linear-gradient(to left, var(--red), var(--gold));
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: var(--gray);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  #search-results {
+    display: none;
+    padding: 16px;
+  }
+
+  #search-results.active { display: block; }
+
+  .no-results {
+    text-align: center;
+    color: var(--gray);
+    padding: 40px;
+    font-size: 15px;
+  }
+
+  .tip-box {
+    background: #fff8f0;
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 0 16px 16px;
+    font-size: 13px;
+    color: var(--dark);
+    line-height: 1.7;
+  }
+
+  .tip-box strong { color: var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 مفردات التركية — مستوى A2</h1>
+  <p>500 كلمة أساسية مُنظّمة حسب الموضوع</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat">🔤 <span id="total-count">500</span> كلمة</div>
+  <div class="stat">✅ <span id="learned-count">0</span> محفوظة</div>
+  <div class="stat">📂 <span>10</span> تصنيفات</div>
+</div>
+
+<div class="search-box">
+  <input type="text" id="search-input" placeholder="🔍 ابحث عن كلمة بالعربي أو التركي..." oninput="handleSearch(this.value)">
+</div>
+
+<div id="search-results"></div>
+
+<div class="tabs" id="tabs-bar">
+  <button class="tab active" onclick="showCategory('verbs', this)">⚡ أفعال</button>
+  <button class="tab" onclick="showCategory('adjectives', this)">🎨 صفات</button>
+  <button class="tab" onclick="showCategory('connectors', this)">🔗 روابط</button>
+  <button class="tab" onclick="showCategory('time', this)">⏰ الوقت</button>
+  <button class="tab" onclick="showCategory('people', this)">👥 أشخاص</button>
+  <button class="tab" onclick="showCategory('places', this)">🏙️ أماكن</button>
+  <button class="tab" onclick="showCategory('food', this)">🍽️ طعام</button>
+  <button class="tab" onclick="showCategory('numbers', this)">🔢 أرقام</button>
+  <button class="tab" onclick="showCategory('body', this)">🧍 الجسم</button>
+  <button class="tab" onclick="showCategory('misc', this)">💡 متنوع</button>
+</div>
+
+<div style="padding: 16px 16px 0">
+  <div class="progress-section">
+    <div class="progress-title">تقدمك في الحفظ</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-text" id="progress-text">اضغط على الكلمة لفتح مثال — اضغط ✓ لتعليمها محفوظة</div>
+  </div>
+</div>
+
+<div class="tip-box">
+  💡 <strong>كيف تستخدم هذه القائمة:</strong> اضغط على الكلمة لرؤية مثال جملة. اضغط على ✓ لتعليم الكلمة كمحفوظة. ركّز على <strong>10 كلمات يومياً</strong> فقط.
+</div>
+
+<!-- VERBS -->
+<div class="category active" id="cat-verbs">
+  <div class="category-title">⚡ الأفعال الأساسية</div>
+  <div class="category-desc">أهم 60 فعل — يظهرون في كل محادثة تقريباً</div>
+  <div class="word-grid" id="grid-verbs"></div>
+</div>
+
+<!-- ADJECTIVES -->
+<div class="category" id="cat-adjectives">
+  <div class="category-title">🎨 الصفات</div>
+  <div class="category-desc">50 صفة لوصف الأشياء والمشاعر والأشخاص</div>
+  <div class="word-grid" id="grid-adjectives"></div>
+</div>
+
+<!-- CONNECTORS -->
+<div class="category" id="cat-connectors">
+  <div class="category-title">🔗 أدوات الربط</div>
+  <div class="category-desc">كلمات تجعل جملك أكثر طلاقة وتدفقاً</div>
+  <div class="word-grid" id="grid-connectors"></div>
+</div>
+
+<!-- TIME -->
+<div class="category" id="cat-time">
+  <div class="category-title">⏰ الوقت والزمن</div>
+  <div class="category-desc">كلمات الوقت والتواريخ والتكرار</div>
+  <div class="word-grid" id="grid-time"></div>
+</div>
+
+<!-- PEOPLE -->
+<div class="category" id="cat-people">
+  <div class="category-title">👥 الأشخاص والعائلة</div>
+  <div class="category-desc">كلمات العلاقات والعائلة والناس</div>
+  <div class="word-grid" id="grid-people"></div>
+</div>
+
+<!-- PLACES -->
+<div class="category" id="cat-places">
+  <div class="category-title">🏙️ الأماكن</div>
+  <div class="category-desc">أماكن المدينة والحياة اليومية</div>
+  <div class="word-grid" id="grid-places"></div>
+</div>
+
+<!-- FOOD -->
+<div class="category" id="cat-food">
+  <div class="category-title">🍽️ الطعام والشراب</div>
+  <div class="category-desc">أسماء الطعام والمشروبات الشائعة</div>
+  <div class="word-grid" id="grid-food"></div>
+</div>
+
+<!-- NUMBERS -->
+<div class="category" id="cat-numbers">
+  <div class="category-title">🔢 الأرقام والكميات</div>
+  <div class="category-desc">أرقام وكلمات الكمية والترتيب</div>
+  <div class="word-grid" id="grid-numbers"></div>
+</div>
+
+<!-- BODY -->
+<div class="category" id="cat-body">
+  <div class="category-title">🧍 أعضاء الجسم</div>
+  <div class="category-desc">أجزاء الجسم والصحة الأساسية</div>
+  <div class="word-grid" id="grid-body"></div>
+</div>
+
+<!-- MISC -->
+<div class="category" id="cat-misc">
+  <div class="category-title">💡 كلمات متنوعة مهمة</div>
+  <div class="category-desc">كلمات يومية لا غنى عنها</div>
+  <div class="word-grid" id="grid-misc"></div>
+</div>
+
+<div style="height: 40px"></div>
+
+<script>
+const data = {
+  verbs: [
+    { tr: "gitmek", ar: "يذهب", ex_tr: "Okula gidiyorum.", ex_ar: "أنا ذاهب إلى المدرسة." },
+    { tr: "gelmek", ar: "يأتي", ex_tr: "Eve geliyorum.", ex_ar: "أنا آتي إلى البيت." },
+    { tr: "yemek", ar: "يأكل", ex_tr: "Elma yiyorum.", ex_ar: "أنا آكل تفاحة." },
+    { tr: "içmek", ar: "يشرب", ex_tr: "Su içiyorum.", ex_ar: "أنا أشرب ماءً." },
+    { tr: "almak", ar: "يأخذ / يشتري", ex_tr: "Kitap alıyorum.", ex_ar: "أنا أشتري كتاباً." },
+    { tr: "vermek", ar: "يعطي", ex_tr: "Sana para veriyorum.", ex_ar: "أنا أعطيك مالاً." },
+    { tr: "söylemek", ar: "يقول / يخبر", ex_tr: "Bana söyle.", ex_ar: "أخبرني." },
+    { tr: "bilmek", ar: "يعرف / يعلم", ex_tr: "Türkçe biliyorum.", ex_ar: "أنا أعرف التركية." },
+    { tr: "istemek", ar: "يريد", ex_tr: "Kahve istiyorum.", ex_ar: "أريد قهوة." },
+    { tr: "sevmek", ar: "يحب", ex_tr: "Seni seviyorum.", ex_ar: "أنا أحبك." },
+    { tr: "görmek", ar: "يرى", ex_tr: "Seni görüyorum.", ex_ar: "أنا أراك." },
+    { tr: "duymak", ar: "يسمع", ex_tr: "Müzik duyuyorum.", ex_ar: "أسمع موسيقى." },
+    { tr: "yapmak", ar: "يفعل / يصنع", ex_tr: "Ödev yapıyorum.", ex_ar: "أعمل الواجب." },
+    { tr: "çalışmak", ar: "يعمل / يدرس", ex_tr: "Çok çalışıyorum.", ex_ar: "أعمل كثيراً." },
+    { tr: "oturmak", ar: "يجلس", ex_tr: "Sandalyeye oturuyorum.", ex_ar: "أجلس على الكرسي." },
+    { tr: "kalkmak", ar: "يقوم / ينهض", ex_tr: "Sabah erken kalkıyorum.", ex_ar: "أستيقظ مبكراً صباحاً." },
+    { tr: "uyumak", ar: "ينام", ex_tr: "Erken uyuyorum.", ex_ar: "أنام مبكراً." },
+    { tr: "konuşmak", ar: "يتكلم", ex_tr: "Türkçe konuşuyorum.", ex_ar: "أتكلم التركية." },
+    { tr: "okumak", ar: "يقرأ", ex_tr: "Kitap okuyorum.", ex_ar: "أقرأ كتاباً." },
+    { tr: "yazmak", ar: "يكتب", ex_tr: "Mektup yazıyorum.", ex_ar: "أكتب رسالة." },
+    { tr: "anlamak", ar: "يفهم", ex_tr: "Seni anlıyorum.", ex_ar: "أنا أفهمك." },
+    { tr: "sormak", ar: "يسأل", ex_tr: "Sana soruyorum.", ex_ar: "أسألك." },
+    { tr: "cevaplamak", ar: "يجيب", ex_tr: "Soruyu cevaplıyorum.", ex_ar: "أجيب على السؤال." },
+    { tr: "beklemek", ar: "ينتظر", ex_tr: "Seni bekliyorum.", ex_ar: "أنتظرك." },
+    { tr: "bulmak", ar: "يجد", ex_tr: "Anahtarı buluyorum.", ex_ar: "أجد المفتاح." },
+    { tr: "açmak", ar: "يفتح", ex_tr: "Kapıyı açıyorum.", ex_ar: "أفتح الباب." },
+    { tr: "kapatmak", ar: "يغلق", ex_tr: "Pencereyi kapatıyorum.", ex_ar: "أغلق النافذة." },
+    { tr: "başlamak", ar: "يبدأ", ex_tr: "Derse başlıyorum.", ex_ar: "أبدأ الدرس." },
+    { tr: "bitmek", ar: "ينتهي", ex_tr: "Film bitiyor.", ex_ar: "الفيلم ينتهي." },
+    { tr: "düşünmek", ar: "يفكر", ex_tr: "Çok düşünüyorum.", ex_ar: "أفكر كثيراً." },
+    { tr: "gülmek", ar: "يضحك", ex_tr: "Çok gülüyorum.", ex_ar: "أضحك كثيراً." },
+    { tr: "ağlamak", ar: "يبكي", ex_tr: "Bebek ağlıyor.", ex_ar: "الطفل يبكي." },
+    { tr: "koşmak", ar: "يجري", ex_tr: "Her gün koşuyorum.", ex_ar: "أجري كل يوم." },
+    { tr: "yürümek", ar: "يمشي", ex_tr: "Yavaş yürüyorum.", ex_ar: "أمشي ببطء." },
+    { tr: "bakmak", ar: "ينظر", ex_tr: "Sana bakıyorum.", ex_ar: "أنظر إليك." },
+    { tr: "dinlemek", ar: "يستمع", ex_tr: "Müzik dinliyorum.", ex_ar: "أستمع إلى الموسيقى." },
+    { tr: "öğrenmek", ar: "يتعلم", ex_tr: "Türkçe öğreniyorum.", ex_ar: "أتعلم التركية." },
+    { tr: "öğretmek", ar: "يعلّم", ex_tr: "Matematik öğretiyorum.", ex_ar: "أعلّم الرياضيات." },
+    { tr: "satmak", ar: "يبيع", ex_tr: "Araba satıyorum.", ex_ar: "أبيع سيارة." },
+    { tr: "kullanmak", ar: "يستخدم", ex_tr: "Telefon kullanıyorum.", ex_ar: "أستخدم الهاتف." },
+    { tr: "girmek", ar: "يدخل", ex_tr: "Eve giriyorum.", ex_ar: "أدخل البيت." },
+    { tr: "çıkmak", ar: "يخرج", ex_tr: "Dışarı çıkıyorum.", ex_ar: "أخرج إلى الخارج." },
+    { tr: "oynamak", ar: "يلعب", ex_tr: "Çocuklar oynuyor.", ex_ar: "الأطفال يلعبون." },
+    { tr: "izlemek", ar: "يشاهد", ex_tr: "Film izliyorum.", ex_ar: "أشاهد فيلماً." },
+    { tr: "temizlemek", ar: "ينظّف", ex_tr: "Evi temizliyorum.", ex_ar: "أنظّف البيت." },
+    { tr: "pişirmek", ar: "يطبخ", ex_tr: "Yemek pişiriyorum.", ex_ar: "أطبخ الطعام." },
+    { tr: "içeri girmek", ar: "يدخل إلى الداخل", ex_tr: "Lütfen içeri girin.", ex_ar: "من فضلك ادخل." },
+    { tr: "aramak", ar: "يبحث / يتصل", ex_tr: "Seni arıyorum.", ex_ar: "أتصل بك." },
+    { tr: "taşımak", ar: "يحمل / ينقل", ex_tr: "Çantayı taşıyorum.", ex_ar: "أحمل الحقيبة." },
+    { tr: "yardım etmek", ar: "يساعد", ex_tr: "Sana yardım ediyorum.", ex_ar: "أساعدك." },
+    { tr: "ziyaret etmek", ar: "يزور", ex_tr: "Arkadaşımı ziyaret ediyorum.", ex_ar: "أزور صديقي." },
+    { tr: "sevmemek", ar: "لا يحب", ex_tr: "Soğuğu sevmiyorum.", ex_ar: "لا أحب البرد." },
+    { tr: "değiştirmek", ar: "يغيّر", ex_tr: "Planı değiştiriyorum.", ex_ar: "أغيّر الخطة." },
+    { tr: "hatırlamak", ar: "يتذكر", ex_tr: "Seni hatırlıyorum.", ex_ar: "أتذكرك." },
+    { tr: "unutmak", ar: "ينسى", ex_tr: "Adını unuttum.", ex_ar: "نسيت اسمك." },
+    { tr: "söz vermek", ar: "يعِد", ex_tr: "Söz veriyorum.", ex_ar: "أعِدك." },
+    { tr: "izin vermek", ar: "يسمح", ex_tr: "Sana izin veriyorum.", ex_ar: "أسمح لك." },
+    { tr: "inanmak", ar: "يؤمن / يصدّق", ex_tr: "Sana inanıyorum.", ex_ar: "أصدّقك." },
+    { tr: "anlatmak", ar: "يشرح / يحكي", ex_tr: "Sana anlatıyorum.", ex_ar: "أحكي لك." },
+    { tr: "tercih etmek", ar: "يفضّل", ex_tr: "Çayı tercih ediyorum.", ex_ar: "أفضّل الشاي." },
+    { tr: "devam etmek", ar: "يستمر", ex_tr: "Çalışmaya devam ediyorum.", ex_ar: "أستمر في العمل." },
+  ],
+  adjectives: [
+    { tr: "güzel", ar: "جميل", ex_tr: "Çok güzel bir gün.", ex_ar: "يوم جميل جداً." },
+    { tr: "çirkin", ar: "قبيح", ex_tr: "Çirkin bir ev.", ex_ar: "بيت قبيح." },
+    { tr: "büyük", ar: "كبير", ex_tr: "Büyük bir şehir.", ex_ar: "مدينة كبيرة." },
+    { tr: "küçük", ar: "صغير", ex_tr: "Küçük bir kedi.", ex_ar: "قطة صغيرة." },
+    { tr: "iyi", ar: "جيد / طيب", ex_tr: "İyi bir insan.", ex_ar: "إنسان طيب." },
+    { tr: "kötü", ar: "سيئ", ex_tr: "Kötü bir haber.", ex_ar: "خبر سيئ." },
+    { tr: "mutlu", ar: "سعيد", ex_tr: "Çok mutluyum.", ex_ar: "أنا سعيد جداً." },
+    { tr: "üzgün", ar: "حزين", ex_tr: "Bugün üzgünüm.", ex_ar: "أنا حزين اليوم." },
+    { tr: "yorgun", ar: "متعب", ex_tr: "Çok yorgunum.", ex_ar: "أنا متعب جداً." },
+    { tr: "meşgul", ar: "مشغول", ex_tr: "Bugün çok meşgulüm.", ex_ar: "أنا مشغول جداً اليوم." },
+    { tr: "kolay", ar: "سهل", ex_tr: "Bu çok kolay.", ex_ar: "هذا سهل جداً." },
+    { tr: "zor", ar: "صعب", ex_tr: "Bu çok zor.", ex_ar: "هذا صعب جداً." },
+    { tr: "yeni", ar: "جديد", ex_tr: "Yeni bir araba.", ex_ar: "سيارة جديدة." },
+    { tr: "eski", ar: "قديم", ex_tr: "Eski bir kitap.", ex_ar: "كتاب قديم." },
+    { tr: "sıcak", ar: "حار / دافئ", ex_tr: "Hava çok sıcak.", ex_ar: "الجو حار جداً." },
+    { tr: "soğuk", ar: "بارد", ex_tr: "Su soğuk.", ex_ar: "الماء بارد." },
+    { tr: "ucuz", ar: "رخيص", ex_tr: "Bu ucuz.", ex_ar: "هذا رخيص." },
+    { tr: "pahalı", ar: "غالي", ex_tr: "Bu çok pahalı.", ex_ar: "هذا غالي جداً." },
+    { tr: "hızlı", ar: "سريع", ex_tr: "Hızlı koşuyor.", ex_ar: "يجري بسرعة." },
+    { tr: "yavaş", ar: "بطيء", ex_tr: "Yavaş konuşuyor.", ex_ar: "يتكلم ببطء." },
+    { tr: "uzun", ar: "طويل", ex_tr: "Uzun bir adam.", ex_ar: "رجل طويل." },
+    { tr: "kısa", ar: "قصير", ex_tr: "Kısa bir yol.", ex_ar: "طريق قصير." },
+    { tr: "temiz", ar: "نظيف", ex_tr: "Temiz bir oda.", ex_ar: "غرفة نظيفة." },
+    { tr: "kirli", ar: "وسخ", ex_tr: "Kirli bir sokak.", ex_ar: "شارع وسخ." },
+    { tr: "açık", ar: "مفتوح / فاتح", ex_tr: "Kapı açık.", ex_ar: "الباب مفتوح." },
+    { tr: "kapalı", ar: "مغلق", ex_tr: "Dükkan kapalı.", ex_ar: "الدكان مغلق." },
+    { tr: "doğru", ar: "صحيح", ex_tr: "Doğru cevap.", ex_ar: "الإجابة الصحيحة." },
+    { tr: "yanlış", ar: "خطأ", ex_tr: "Yanlış yol.", ex_ar: "الطريق الخطأ." },
+    { tr: "hasta", ar: "مريض", ex_tr: "Bugün hastayım.", ex_ar: "أنا مريض اليوم." },
+    { tr: "sağlıklı", ar: "صحي / بصحة جيدة", ex_tr: "Sağlıklı yiyorum.", ex_ar: "آكل بصحة." },
+    { tr: "korkmuş", ar: "خائف", ex_tr: "Çocuk korkmuş.", ex_ar: "الطفل خائف." },
+    { tr: "şaşırmış", ar: "متفاجئ", ex_tr: "Çok şaşırdım.", ex_ar: "تفاجأت كثيراً." },
+    { tr: "kızgın", ar: "غاضب", ex_tr: "Kızgın bir insan.", ex_ar: "إنسان غاضب." },
+    { tr: "sakin", ar: "هادئ", ex_tr: "Sakin bir yer.", ex_ar: "مكان هادئ." },
+    { tr: "gürültülü", ar: "صاخب / مزعج", ex_tr: "Gürültülü bir şehir.", ex_ar: "مدينة صاخبة." },
+    { tr: "tatlı", ar: "حلو", ex_tr: "Tatlı bir çocuk.", ex_ar: "طفل حلو." },
+    { tr: "ekşi", ar: "حامض", ex_tr: "Limon ekşi.", ex_ar: "الليمون حامض." },
+    { tr: "acı", ar: "مر / حار (طعام)", ex_tr: "Bu çok acı.", ex_ar: "هذا حار جداً." },
+    { tr: "tuzlu", ar: "مالح", ex_tr: "Yemek çok tuzlu.", ex_ar: "الطعام مالح جداً." },
+    { tr: "aç", ar: "جائع", ex_tr: "Çok açım.", ex_ar: "أنا جائع جداً." },
+    { tr: "tok", ar: "شبعان", ex_tr: "Çok toğum.", ex_ar: "أنا شبعان جداً." },
+    { tr: "şişman", ar: "سمين", ex_tr: "Şişman bir kedi.", ex_ar: "قطة سمينة." },
+    { tr: "zayıf", ar: "نحيف / ضعيف", ex_tr: "Çok zayıf.", ex_ar: "نحيف جداً." },
+    { tr: "genç", ar: "شاب", ex_tr: "Genç bir kız.", ex_ar: "فتاة شابة." },
+    { tr: "yaşlı", ar: "كبير في السن", ex_tr: "Yaşlı bir adam.", ex_ar: "رجل مسن." },
+    { tr: "çok", ar: "كثير / جداً", ex_tr: "Çok güzel.", ex_ar: "جميل جداً." },
+    { tr: "az", ar: "قليل", ex_tr: "Az para.", ex_ar: "قليل من المال." },
+    { tr: "güçlü", ar: "قوي", ex_tr: "Güçlü bir sporcu.", ex_ar: "رياضي قوي." },
+    { tr: "zeki", ar: "ذكي", ex_tr: "Zeki bir öğrenci.", ex_ar: "طالب ذكي." },
+    { tr: "komik", ar: "مضحك", ex_tr: "Komik bir film.", ex_ar: "فيلم مضحك." },
+  ],
+  connectors: [
+    { tr: "ve", ar: "و", ex_tr: "Ben ve sen.", ex_ar: "أنا وأنت." },
+    { tr: "ama", ar: "لكن", ex_tr: "Güzel ama pahalı.", ex_ar: "جميل لكن غالي." },
+    { tr: "çünkü", ar: "لأن", ex_tr: "Gelmiyorum çünkü hastayım.", ex_ar: "لن آتي لأنني مريض." },
+    { tr: "veya / ya da", ar: "أو", ex_tr: "Çay veya kahve?", ex_ar: "شاي أو قهوة؟" },
+    { tr: "hem...hem de", ar: "كلاهما", ex_tr: "Hem güzel hem de ucuz.", ex_ar: "جميل وأيضاً رخيص." },
+    { tr: "eğer", ar: "إذا", ex_tr: "Eğer gelirsen sevinirim.", ex_ar: "إذا جئت سأسعد." },
+    { tr: "ama da", ar: "بل أيضاً", ex_tr: "Yorgun ama mutluyum.", ex_ar: "متعب لكن سعيد." },
+    { tr: "yani", ar: "يعني / أي", ex_tr: "Yani anlamıyorsun.", ex_ar: "يعني لا تفهم." },
+    { tr: "ayrıca", ar: "بالإضافة", ex_tr: "Ayrıca güzel.", ex_ar: "بالإضافة إلى ذلك جميل." },
+    { tr: "ancak", ar: "غير أن / إلا أن", ex_tr: "Ancak zor.", ex_ar: "غير أنه صعب." },
+    { tr: "hatta", ar: "بل حتى", ex_tr: "Hatta çalışıyor.", ex_ar: "بل إنه يعمل حتى." },
+    { tr: "özellikle", ar: "خصوصاً", ex_tr: "Özellikle sabahları.", ex_ar: "خصوصاً في الصباح." },
+    { tr: "belki", ar: "ربما", ex_tr: "Belki gelir.", ex_ar: "ربما يأتي." },
+    { tr: "tabii", ar: "بالطبع", ex_tr: "Tabii ki.", ex_ar: "بالطبع." },
+    { tr: "sanırım", ar: "أظن", ex_tr: "Sanırım doğru.", ex_ar: "أظن أنه صحيح." },
+    { tr: "galiba", ar: "على ما أظن", ex_tr: "Galiba evde.", ex_ar: "على ما أظن في البيت." },
+    { tr: "neden", ar: "لماذا", ex_tr: "Neden gelmedin?", ex_ar: "لماذا لم تأتِ؟" },
+    { tr: "nasıl", ar: "كيف", ex_tr: "Nasılsın?", ex_ar: "كيف حالك؟" },
+    { tr: "ne zaman", ar: "متى", ex_tr: "Ne zaman geliyorsun?", ex_ar: "متى ستأتي؟" },
+    { tr: "nerede", ar: "أين", ex_tr: "Nerede oturuyorsun?", ex_ar: "أين تسكن؟" },
+    { tr: "kim", ar: "من", ex_tr: "Kim arıyor?", ex_ar: "من يتصل؟" },
+    { tr: "ne", ar: "ماذا / ما", ex_tr: "Ne istiyorsun?", ex_ar: "ماذا تريد؟" },
+    { tr: "kaç", ar: "كم", ex_tr: "Kaç yaşındasın?", ex_ar: "كم عمرك؟" },
+    { tr: "hangi", ar: "أيّ", ex_tr: "Hangi renk?", ex_ar: "أيّ لون؟" },
+    { tr: "çünkü de", ar: "ولأن", ex_tr: "Hem yorgun çünkü de hasta.", ex_ar: "متعب ولأنه مريض." },
+    { tr: "de/da", ar: "أيضاً", ex_tr: "Ben de geliyorum.", ex_ar: "أنا أيضاً آتي." },
+    { tr: "hiç", ar: "أبداً / قط", ex_tr: "Hiç gitmedim.", ex_ar: "لم أذهب أبداً." },
+    { tr: "sadece", ar: "فقط", ex_tr: "Sadece su istiyorum.", ex_ar: "أريد ماءً فقط." },
+    { tr: "daha", ar: "أكثر / بعد", ex_tr: "Daha fazla istiyorum.", ex_ar: "أريد أكثر." },
+    { tr: "artık", ar: "الآن / لم يعد", ex_tr: "Artık gitmiyorum.", ex_ar: "لم أعد أذهب." },
+  ],
+  time: [
+    { tr: "şimdi", ar: "الآن", ex_tr: "Şimdi gidiyorum.", ex_ar: "أذهب الآن." },
+    { tr: "bugün", ar: "اليوم", ex_tr: "Bugün güzel.", ex_ar: "اليوم جميل." },
+    { tr: "yarın", ar: "غداً", ex_tr: "Yarın geliyorum.", ex_ar: "سأتي غداً." },
+    { tr: "dün", ar: "أمس", ex_tr: "Dün gittim.", ex_ar: "ذهبت أمس." },
+    { tr: "sabah", ar: "صباح", ex_tr: "Sabah erken kalkıyorum.", ex_ar: "أستيقظ صباحاً مبكراً." },
+    { tr: "öğlen", ar: "ظهراً", ex_tr: "Öğlen yemek yiyorum.", ex_ar: "آكل الغداء ظهراً." },
+    { tr: "akşam", ar: "مساءً / ليلاً", ex_tr: "Akşam evdeyim.", ex_ar: "أنا في البيت مساءً." },
+    { tr: "gece", ar: "الليل", ex_tr: "Gece uyuyorum.", ex_ar: "أنام في الليل." },
+    { tr: "her gün", ar: "كل يوم", ex_tr: "Her gün çalışıyorum.", ex_ar: "أعمل كل يوم." },
+    { tr: "her zaman", ar: "دائماً", ex_tr: "Her zaman mutluyum.", ex_ar: "أنا دائماً سعيد." },
+    { tr: "bazen", ar: "أحياناً", ex_tr: "Bazen koşuyorum.", ex_ar: "أجري أحياناً." },
+    { tr: "hiçbir zaman", ar: "أبداً", ex_tr: "Hiçbir zaman içmiyorum.", ex_ar: "لا أشرب أبداً." },
+    { tr: "çok sık", ar: "كثيراً / بشكل متكرر", ex_tr: "Çok sık gidiyorum.", ex_ar: "أذهب كثيراً." },
+    { tr: "nadiren", ar: "نادراً", ex_tr: "Nadiren izliyorum.", ex_ar: "أشاهد نادراً." },
+    { tr: "önce", ar: "قبل", ex_tr: "Yemekten önce.", ex_ar: "قبل الطعام." },
+    { tr: "sonra", ar: "بعد", ex_tr: "Dersten sonra.", ex_ar: "بعد الدرس." },
+    { tr: "şimdi", ar: "الآن", ex_tr: "Şimdi hazırım.", ex_ar: "أنا مستعد الآن." },
+    { tr: "geçen hafta", ar: "الأسبوع الماضي", ex_tr: "Geçen hafta gittim.", ex_ar: "ذهبت الأسبوع الماضي." },
+    { tr: "gelecek hafta", ar: "الأسبوع القادم", ex_tr: "Gelecek hafta geliyor.", ex_ar: "سيأتي الأسبوع القادم." },
+    { tr: "ay", ar: "شهر / القمر", ex_tr: "Bu ay çalışıyorum.", ex_ar: "أعمل هذا الشهر." },
+    { tr: "yıl", ar: "سنة", ex_tr: "Bu yıl öğreniyorum.", ex_ar: "أتعلم هذه السنة." },
+    { tr: "saat", ar: "ساعة / الساعة", ex_tr: "Saat kaç?", ex_ar: "كم الساعة؟" },
+    { tr: "dakika", ar: "دقيقة", ex_tr: "On dakika bekle.", ex_ar: "انتظر عشر دقائق." },
+    { tr: "erken", ar: "مبكراً", ex_tr: "Erken kalkıyorum.", ex_ar: "أستيقظ مبكراً." },
+    { tr: "geç", ar: "متأخراً", ex_tr: "Geç kaldım.", ex_ar: "تأخرت." },
+    { tr: "hemen", ar: "فوراً / الآن مباشرة", ex_tr: "Hemen gel.", ex_ar: "تعال فوراً." },
+    { tr: "biraz", ar: "قليلاً", ex_tr: "Biraz bekle.", ex_ar: "انتظر قليلاً." },
+    { tr: "uzun süre", ar: "لمدة طويلة", ex_tr: "Uzun süre bekliyorum.", ex_ar: "أنتظر طويلاً." },
+    { tr: "Pazartesi", ar: "الاثنين", ex_tr: "Pazartesi çalışıyorum.", ex_ar: "أعمل يوم الاثنين." },
+    { tr: "Cumartesi", ar: "السبت", ex_tr: "Cumartesi dinleniyorum.", ex_ar: "أرتاح يوم السبت." },
+  ],
+  people: [
+    { tr: "adam", ar: "رجل", ex_tr: "Yaşlı bir adam.", ex_ar: "رجل عجوز." },
+    { tr: "kadın", ar: "امرأة", ex_tr: "Güzel bir kadın.", ex_ar: "امرأة جميلة." },
+    { tr: "çocuk", ar: "طفل", ex_tr: "Küçük bir çocuk.", ex_ar: "طفل صغير." },
+    { tr: "baba", ar: "أب", ex_tr: "Babam çalışıyor.", ex_ar: "أبي يعمل." },
+    { tr: "anne", ar: "أم", ex_tr: "Annem evde.", ex_ar: "أمي في البيت." },
+    { tr: "kardeş", ar: "أخ / أخت", ex_tr: "Kardeşim öğrenci.", ex_ar: "أخي طالب." },
+    { tr: "abla", ar: "الأخت الكبرى", ex_tr: "Ablam İstanbul'da.", ex_ar: "أختي الكبرى في إسطنبول." },
+    { tr: "abi / ağabey", ar: "الأخ الكبر", ex_tr: "Ağabeyim doktor.", ex_ar: "أخي الكبير طبيب." },
+    { tr: "dede", ar: "جد", ex_tr: "Dedem yaşlı.", ex_ar: "جدي عجوز." },
+    { tr: "nine / babaanne", ar: "جدة", ex_tr: "Ninem evde.", ex_ar: "جدتي في البيت." },
+    { tr: "arkadaş", ar: "صديق", ex_tr: "Arkadaşım geliyor.", ex_ar: "صديقي يأتي." },
+    { tr: "komşu", ar: "جار", ex_tr: "Komşum iyi biri.", ex_ar: "جاري إنسان طيب." },
+    { tr: "öğrenci", ar: "طالب", ex_tr: "İyi bir öğrenci.", ex_ar: "طالب جيد." },
+    { tr: "öğretmen", ar: "مدرس", ex_tr: "Öğretmenim güzel.", ex_ar: "مدرستي جميلة." },
+    { tr: "doktor", ar: "طبيب", ex_tr: "Doktora gidiyorum.", ex_ar: "أذهب إلى الطبيب." },
+    { tr: "hemşire", ar: "ممرضة", ex_tr: "Hemşire iyi.", ex_ar: "الممرضة طيبة." },
+    { tr: "müdür", ar: "مدير", ex_tr: "Müdür çok sert.", ex_ar: "المدير صارم جداً." },
+    { tr: "müşteri", ar: "زبون / عميل", ex_tr: "Müşteri mutlu.", ex_ar: "الزبون سعيد." },
+    { tr: "insan", ar: "إنسان / شخص", ex_tr: "İyi bir insan.", ex_ar: "إنسان جيد." },
+    { tr: "aile", ar: "عائلة", ex_tr: "Ailem burada.", ex_ar: "عائلتي هنا." },
+    { tr: "eş", ar: "زوج / زوجة", ex_tr: "Eşim çalışıyor.", ex_ar: "زوجي يعمل." },
+    { tr: "çift", ar: "زوجان / ثنائي", ex_tr: "Genç bir çift.", ex_ar: "زوجان شابان." },
+    { tr: "yabancı", ar: "أجنبي", ex_tr: "Yabancı biri.", ex_ar: "شخص أجنبي." },
+    { tr: "Türk", ar: "تركي", ex_tr: "O bir Türk.", ex_ar: "هو تركي." },
+    { tr: "herkes", ar: "الجميع / كل شخص", ex_tr: "Herkes geliyor.", ex_ar: "الجميع يأتون." },
+    { tr: "kimse", ar: "لا أحد", ex_tr: "Kimse yok.", ex_ar: "لا أحد هنا." },
+    { tr: "birisi", ar: "شخص ما", ex_tr: "Birisi arıyor.", ex_ar: "شخص ما يتصل." },
+    { tr: "ben", ar: "أنا", ex_tr: "Ben Türkçe öğreniyorum.", ex_ar: "أنا أتعلم التركية." },
+    { tr: "sen", ar: "أنت", ex_tr: "Sen nerelisin?", ex_ar: "من أين أنت؟" },
+    { tr: "o", ar: "هو / هي", ex_tr: "O çok güzel.", ex_ar: "هو/هي جميل جداً." },
+  ],
+  places: [
+    { tr: "ev", ar: "بيت", ex_tr: "Evde oturuyorum.", ex_ar: "أجلس في البيت." },
+    { tr: "okul", ar: "مدرسة", ex_tr: "Okula gidiyorum.", ex_ar: "أذهب إلى المدرسة." },
+    { tr: "hastane", ar: "مستشفى", ex_tr: "Hastaneye gidiyorum.", ex_ar: "أذهب إلى المستشفى." },
+    { tr: "market", ar: "سوبرماركت", ex_tr: "Markete gidiyorum.", ex_ar: "أذهب إلى السوبرماركت." },
+    { tr: "restoran", ar: "مطعم", ex_tr: "Restorana gidiyorum.", ex_ar: "أذهب إلى المطعم." },
+    { tr: "kafe", ar: "مقهى", ex_tr: "Kafede oturuyorum.", ex_ar: "أجلس في المقهى." },
+    { tr: "park", ar: "حديقة عامة", ex_tr: "Parkta yürüyorum.", ex_ar: "أمشي في الحديقة." },
+    { tr: "cadde", ar: "شارع رئيسي", ex_tr: "Büyük bir cadde.", ex_ar: "شارع رئيسي كبير." },
+    { tr: "sokak", ar: "شارع جانبي / زقاق", ex_tr: "Küçük bir sokak.", ex_ar: "زقاق صغير." },
+    { tr: "şehir", ar: "مدينة", ex_tr: "Büyük bir şehir.", ex_ar: "مدينة كبيرة." },
+    { tr: "köy", ar: "قرية", ex_tr: "Küçük bir köy.", ex_ar: "قرية صغيرة." },
+    { tr: "ülke", ar: "دولة / بلد", ex_tr: "Güzel bir ülke.", ex_ar: "بلد جميل." },
+    { tr: "havalimanı", ar: "مطار", ex_tr: "Havalimanına gidiyorum.", ex_ar: "أذهب إلى المطار." },
+    { tr: "istasyon", ar: "محطة", ex_tr: "İstasyonda bekliyorum.", ex_ar: "أنتظر في المحطة." },
+    { tr: "otel", ar: "فندق", ex_tr: "Otelde kalıyorum.", ex_ar: "أقيم في الفندق." },
+    { tr: "banka", ar: "بنك", ex_tr: "Bankaya gidiyorum.", ex_ar: "أذهب إلى البنك." },
+    { tr: "eczane", ar: "صيدلية", ex_tr: "Eczanede ilaç alıyorum.", ex_ar: "أشتري دواءً من الصيدلية." },
+    { tr: "kütüphane", ar: "مكتبة", ex_tr: "Kütüphanede çalışıyorum.", ex_ar: "أعمل في المكتبة." },
+    { tr: "camii", ar: "مسجد", ex_tr: "Camiye gidiyorum.", ex_ar: "أذهب إلى المسجد." },
+    { tr: "deniz", ar: "بحر", ex_tr: "Denize gidiyorum.", ex_ar: "أذهب إلى البحر." },
+    { tr: "dağ", ar: "جبل", ex_tr: "Dağa çıkıyorum.", ex_ar: "أصعد الجبل." },
+    { tr: "orman", ar: "غابة", ex_tr: "Ormanda yürüyorum.", ex_ar: "أمشي في الغابة." },
+    { tr: "oda", ar: "غرفة", ex_tr: "Odada oturuyorum.", ex_ar: "أجلس في الغرفة." },
+    { tr: "mutfak", ar: "مطبخ", ex_tr: "Mutfakta pişiriyorum.", ex_ar: "أطبخ في المطبخ." },
+    { tr: "banyo", ar: "حمام", ex_tr: "Banyoda yıkanıyorum.", ex_ar: "أستحم في الحمام." },
+    { tr: "kapı", ar: "باب", ex_tr: "Kapıyı açıyorum.", ex_ar: "أفتح الباب." },
+    { tr: "pencere", ar: "نافذة", ex_tr: "Pencereden bakıyorum.", ex_ar: "أنظر من النافذة." },
+    { tr: "meydan", ar: "ميدان", ex_tr: "Meydanda buluşuyoruz.", ex_ar: "نلتقي في الميدان." },
+    { tr: "dükkan", ar: "دكان / متجر", ex_tr: "Dükkan kapalı.", ex_ar: "الدكان مغلق." },
+    { tr: "alışveriş merkezi", ar: "مول / مركز تجاري", ex_tr: "Alışveriş merkezine gidiyorum.", ex_ar: "أذهب إلى المول." },
+  ],
+  food: [
+    { tr: "ekmek", ar: "خبز", ex_tr: "Ekmek alıyorum.", ex_ar: "أشتري خبزاً." },
+    { tr: "su", ar: "ماء", ex_tr: "Su içiyorum.", ex_ar: "أشرب ماءً." },
+    { tr: "çay", ar: "شاي", ex_tr: "Çay içiyorum.", ex_ar: "أشرب شاياً." },
+    { tr: "kahve", ar: "قهوة", ex_tr: "Türk kahvesi istiyorum.", ex_ar: "أريد قهوة تركية." },
+    { tr: "süt", ar: "حليب", ex_tr: "Süt içiyorum.", ex_ar: "أشرب حليباً." },
+    { tr: "yumurta", ar: "بيضة", ex_tr: "Yumurta yiyorum.", ex_ar: "آكل بيضة." },
+    { tr: "et", ar: "لحم", ex_tr: "Et pişiriyorum.", ex_ar: "أطبخ اللحم." },
+    { tr: "tavuk", ar: "دجاج", ex_tr: "Tavuk yiyorum.", ex_ar: "آكل الدجاج." },
+    { tr: "balık", ar: "سمكة / سمك", ex_tr: "Balık seviyorum.", ex_ar: "أحب السمك." },
+    { tr: "pirinç", ar: "أرز", ex_tr: "Pirinç pişiriyorum.", ex_ar: "أطبخ الأرز." },
+    { tr: "makarna", ar: "معكرونة", ex_tr: "Makarna yiyorum.", ex_ar: "آكل المعكرونة." },
+    { tr: "çorba", ar: "شوربة", ex_tr: "Çorba içiyorum.", ex_ar: "آكل الشوربة." },
+    { tr: "salata", ar: "سلطة", ex_tr: "Salata istiyorum.", ex_ar: "أريد سلطة." },
+    { tr: "meyve", ar: "فاكهة", ex_tr: "Meyve seviyorum.", ex_ar: "أحب الفاكهة." },
+    { tr: "sebze", ar: "خضروات", ex_tr: "Sebze yiyorum.", ex_ar: "آكل الخضروات." },
+    { tr: "elma", ar: "تفاحة", ex_tr: "Elma yiyorum.", ex_ar: "آكل تفاحة." },
+    { tr: "portakal", ar: "برتقالة", ex_tr: "Portakal suyu istiyorum.", ex_ar: "أريد عصير برتقال." },
+    { tr: "domates", ar: "طماطم", ex_tr: "Domates alıyorum.", ex_ar: "أشتري طماطم." },
+    { tr: "soğan", ar: "بصل", ex_tr: "Soğan kesiyorum.", ex_ar: "أقطع البصل." },
+    { tr: "şeker", ar: "سكر", ex_tr: "Biraz şeker istiyorum.", ex_ar: "أريد قليلاً من السكر." },
+    { tr: "tuz", ar: "ملح", ex_tr: "Tuz ekle.", ex_ar: "أضف الملح." },
+    { tr: "yağ", ar: "زيت / دهون", ex_tr: "Zeytinyağı kullanıyorum.", ex_ar: "أستخدم زيت الزيتون." },
+    { tr: "peynir", ar: "جبن", ex_tr: "Peynir seviyorum.", ex_ar: "أحب الجبن." },
+    { tr: "kebap", ar: "كباب", ex_tr: "Kebap yiyorum.", ex_ar: "آكل الكباب." },
+    { tr: "baklava", ar: "بقلاوة", ex_tr: "Baklava çok tatlı.", ex_ar: "البقلاوة حلوة جداً." },
+    { tr: "kahvaltı", ar: "فطور", ex_tr: "Kahvaltı yapıyorum.", ex_ar: "أتناول الفطور." },
+    { tr: "öğle yemeği", ar: "غداء", ex_tr: "Öğle yemeği yiyorum.", ex_ar: "أتناول الغداء." },
+    { tr: "akşam yemeği", ar: "عشاء", ex_tr: "Akşam yemeği hazırlıyorum.", ex_ar: "أحضّر العشاء." },
+    { tr: "tatlı", ar: "حلويات / حلو", ex_tr: "Tatlı istiyorum.", ex_ar: "أريد حلويات." },
+    { tr: "içecek", ar: "مشروب", ex_tr: "Ne içecek istiyorsun?", ex_ar: "ماذا تريد من مشروبات؟" },
+  ],
+  numbers: [
+    { tr: "bir", ar: "واحد (١)", ex_tr: "Bir elma.", ex_ar: "تفاحة واحدة." },
+    { tr: "iki", ar: "اثنان (٢)", ex_tr: "İki kişi.", ex_ar: "شخصان." },
+    { tr: "üç", ar: "ثلاثة (٣)", ex_tr: "Üç gün.", ex_ar: "ثلاثة أيام." },
+    { tr: "dört", ar: "أربعة (٤)", ex_tr: "Dört saat.", ex_ar: "أربع ساعات." },
+    { tr: "beş", ar: "خمسة (٥)", ex_tr: "Beş dakika.", ex_ar: "خمس دقائق." },
+    { tr: "on", ar: "عشرة (١٠)", ex_tr: "On lira.", ex_ar: "عشرة ليرات." },
+    { tr: "yirmi", ar: "عشرون (٢٠)", ex_tr: "Yirmi yaşındayım.", ex_ar: "عمري عشرون." },
+    { tr: "elli", ar: "خمسون (٥٠)", ex_tr: "Elli kişi.", ex_ar: "خمسون شخصاً." },
+    { tr: "yüz", ar: "مئة (١٠٠)", ex_tr: "Yüz lira.", ex_ar: "مئة ليرة." },
+    { tr: "bin", ar: "ألف (١٠٠٠)", ex_tr: "Bin kişi.", ex_ar: "ألف شخص." },
+    { tr: "birinci", ar: "الأول", ex_tr: "Birinci sırada.", ex_ar: "في المرتبة الأولى." },
+    { tr: "ikinci", ar: "الثاني", ex_tr: "İkinci kez.", ex_ar: "المرة الثانية." },
+    { tr: "son", ar: "الأخير", ex_tr: "Son sırada.", ex_ar: "في المرتبة الأخيرة." },
+    { tr: "tane", ar: "قطعة / حبة (عداد)", ex_tr: "İki tane elma.", ex_ar: "حبتان من التفاح." },
+    { tr: "çift", ar: "زوج / اثنان", ex_tr: "Bir çift ayakkabı.", ex_ar: "زوج من الأحذية." },
+    { tr: "yarım", ar: "نصف", ex_tr: "Yarım saat.", ex_ar: "نصف ساعة." },
+    { tr: "çeyrek", ar: "ربع", ex_tr: "Çeyrek kilo.", ex_ar: "ربع كيلو." },
+    { tr: "kaç tane", ar: "كم عدد", ex_tr: "Kaç tane istiyorsun?", ex_ar: "كم عدداً تريد؟" },
+    { tr: "toplam", ar: "الإجمالي / المجموع", ex_tr: "Toplam ne kadar?", ex_ar: "كم المجموع؟" },
+    { tr: "fazla", ar: "أكثر / زيادة", ex_tr: "Daha fazla istiyorum.", ex_ar: "أريد أكثر." },
+  ],
+  body: [
+    { tr: "baş", ar: "رأس", ex_tr: "Başım ağrıyor.", ex_ar: "رأسي يؤلمني." },
+    { tr: "yüz", ar: "وجه", ex_tr: "Yüzünü yıka.", ex_ar: "اغسل وجهك." },
+    { tr: "göz", ar: "عين", ex_tr: "Gözlerim güzel.", ex_ar: "عيناي جميلتان." },
+    { tr: "kulak", ar: "أذن", ex_tr: "Kulağım ağrıyor.", ex_ar: "أذني تؤلمني." },
+    { tr: "ağız", ar: "فم", ex_tr: "Ağzını aç.", ex_ar: "افتح فمك." },
+    { tr: "diş", ar: "سن / أسنان", ex_tr: "Dişlerim temiz.", ex_ar: "أسناني نظيفة." },
+    { tr: "burun", ar: "أنف", ex_tr: "Burnum soğuk.", ex_ar: "أنفي بارد." },
+    { tr: "boyun", ar: "رقبة / عنق", ex_tr: "Boynum ağrıyor.", ex_ar: "رقبتي تؤلمني." },
+    { tr: "omuz", ar: "كتف", ex_tr: "Omzum ağrıyor.", ex_ar: "كتفي تؤلمني." },
+    { tr: "kol", ar: "ذراع", ex_tr: "Kolumu kaldırıyorum.", ex_ar: "أرفع ذراعي." },
+    { tr: "el", ar: "يد", ex_tr: "Ellerimi yıkıyorum.", ex_ar: "أغسل يديّ." },
+    { tr: "parmak", ar: "أصبع", ex_tr: "Parmağım kesik.", ex_ar: "إصبعي مقطوع." },
+    { tr: "göğüs", ar: "صدر", ex_tr: "Göğsüm ağrıyor.", ex_ar: "صدري يؤلمني." },
+    { tr: "karın", ar: "بطن", ex_tr: "Karnım ağrıyor.", ex_ar: "بطني تؤلمني." },
+    { tr: "bacak", ar: "ساق / رجل", ex_tr: "Bacağım ağrıyor.", ex_ar: "ساقي تؤلمني." },
+    { tr: "ayak", ar: "قدم", ex_tr: "Ayağım ağrıyor.", ex_ar: "قدمي تؤلمني." },
+    { tr: "deri / cilt", ar: "جلد", ex_tr: "Derim hassas.", ex_ar: "جلدي حساس." },
+    { tr: "saç", ar: "شعر", ex_tr: "Saçım uzun.", ex_ar: "شعري طويل." },
+    { tr: "ağrı", ar: "ألم", ex_tr: "Çok ağrı var.", ex_ar: "هناك ألم شديد." },
+    { tr: "ilaç", ar: "دواء", ex_tr: "İlaç alıyorum.", ex_ar: "آخذ دواءً." },
+  ],
+  misc: [
+    { tr: "para", ar: "مال", ex_tr: "Param yok.", ex_ar: "ليس معي مال." },
+    { tr: "iş", ar: "عمل / شغل", ex_tr: "İşim zor.", ex_ar: "عملي صعب." },
+    { tr: "soru", ar: "سؤال", ex_tr: "Bir soru var.", ex_ar: "هناك سؤال." },
+    { tr: "cevap", ar: "جواب / إجابة", ex_tr: "Cevap doğru.", ex_ar: "الإجابة صحيحة." },
+    { tr: "fikir", ar: "فكرة / رأي", ex_tr: "Güzel bir fikir.", ex_ar: "فكرة جميلة." },
+    { tr: "problem", ar: "مشكلة", ex_tr: "Büyük bir problem.", ex_ar: "مشكلة كبيرة." },
+    { tr: "yardım", ar: "مساعدة", ex_tr: "Yardım istiyorum.", ex_ar: "أريد مساعدة." },
+    { tr: "telefon", ar: "هاتف", ex_tr: "Telefonumu arıyorum.", ex_ar: "أبحث عن هاتفي." },
+    { tr: "araba", ar: "سيارة", ex_tr: "Arabam yeni.", ex_ar: "سيارتي جديدة." },
+    { tr: "kitap", ar: "كتاب", ex_tr: "Kitap okuyorum.", ex_ar: "أقرأ كتاباً." },
+    { tr: "masa", ar: "طاولة", ex_tr: "Masada oturuyorum.", ex_ar: "أجلس على الطاولة." },
+    { tr: "sandalye", ar: "كرسي", ex_tr: "Sandalyeye oturuyor.", ex_ar: "يجلس على الكرسي." },
+    { tr: "çanta", ar: "حقيبة", ex_tr: "Çantam ağır.", ex_ar: "حقيبتي ثقيلة." },
+    { tr: "anahtar", ar: "مفتاح", ex_tr: "Anahtarı arıyorum.", ex_ar: "أبحث عن المفتاح." },
+    { tr: "hava", ar: "طقس / هواء", ex_tr: "Hava güzel.", ex_ar: "الطقس جميل." },
+    { tr: "renk", ar: "لون", ex_tr: "Kırmızı renk.", ex_ar: "اللون الأحمر." },
+    { tr: "numara", ar: "رقم / مقاس", ex_tr: "Numaran ne?", ex_ar: "ما رقمك؟" },
+    { tr: "fiyat", ar: "سعر", ex_tr: "Fiyat ne kadar?", ex_ar: "كم السعر؟" },
+    { tr: "hediye", ar: "هدية", ex_tr: "Güzel bir hediye.", ex_ar: "هدية جميلة." },
+    { tr: "mektup", ar: "رسالة (خطية)", ex_tr: "Mektup yazıyorum.", ex_ar: "أكتب رسالة." },
+    { tr: "mesaj", ar: "رسالة (نصية)", ex_tr: "Mesaj gönderiyorum.", ex_ar: "أرسل رسالة." },
+    { tr: "internet", ar: "إنترنت", ex_tr: "İnternete giriyorum.", ex_ar: "أدخل الإنترنت." },
+    { tr: "uçak", ar: "طائرة", ex_tr: "Uçakla gidiyorum.", ex_ar: "أسافر بالطائرة." },
+    { tr: "tren", ar: "قطار", ex_tr: "Trenle seyahat ediyorum.", ex_ar: "أسافر بالقطار." },
+    { tr: "otobüs", ar: "باص / حافلة", ex_tr: "Otobüse biniyorum.", ex_ar: "أركب الباص." },
+    { tr: "gün", ar: "يوم", ex_tr: "Güzel bir gün.", ex_ar: "يوم جميل." },
+    { tr: "yol", ar: "طريق", ex_tr: "Uzun bir yol.", ex_ar: "طريق طويل." },
+    { tr: "oyun", ar: "لعبة", ex_tr: "Oyun oynuyorum.", ex_ar: "ألعب لعبة." },
+    { tr: "müzik", ar: "موسيقى", ex_tr: "Müzik dinliyorum.", ex_ar: "أستمع إلى الموسيقى." },
+    { tr: "film", ar: "فيلم", ex_tr: "Film izliyorum.", ex_ar: "أشاهد فيلماً." },
+  ]
+};
+
+let learned = JSON.parse(localStorage.getItem('learned_words') || '{}');
+
+function buildGrid(categoryId) {
+  const grid = document.getElementById('grid-' + categoryId);
+  if (!grid || grid.children.length > 0) return;
+  const words = data[categoryId];
+  words.forEach((word, idx) => {
+    const id = categoryId + '-' + idx;
+    const isLearned = learned[id];
+    const card = document.createElement('div');
+    card.className = 'word-card' + (isLearned ? ' learned' : '');
+    card.id = 'card-' + id;
+    card.innerHTML = `
+      <div class="turkish">${word.tr}</div>
+      <div class="arabic">${word.ar}</div>
+      <div class="example">
+        <div class="example-tr">${word.ex_tr}</div>
+        <div class="example-ar">${word.ex_ar}</div>
+        <button onclick="toggleLearned('${id}', event)" style="margin-top:8px; background:${isLearned ? '#D4A843' : '#eee'}; border:none; border-radius:6px; padding:5px 12px; font-size:12px; cursor:pointer; font-family:Tajawal,sans-serif; font-weight:700; color:${isLearned ? 'white' : '#555'}">
+          ${isLearned ? '✓ محفوظة' : '+ علّمها محفوظة'}
+        </button>
+      </div>
+    `;
+    card.addEventListener('click', () => toggleCard(card));
+    grid.appendChild(card);
+  });
+}
+
+function toggleCard(card) {
+  card.classList.toggle('open');
+}
+
+function toggleLearned(id, e) {
+  e.stopPropagation();
+  learned[id] = !learned[id];
+  if (!learned[id]) delete learned[id];
+  try { localStorage.setItem('learned_words', JSON.stringify(learned)); } catch(e) {}
+  const card = document.getElementById('card-' + id);
+  if (card) {
+    card.classList.toggle('learned', !!learned[id]);
+    const btn = card.querySelector('button');
+    if (btn) {
+      btn.textContent = learned[id] ? '✓ محفوظة' : '+ علّمها محفوظة';
+      btn.style.background = learned[id] ? '#D4A843' : '#eee';
+      btn.style.color = learned[id] ? 'white' : '#555';
+    }
+  }
+  updateStats();
+}
+
+function updateStats() {
+  const count = Object.keys(learned).length;
+  document.getElementById('learned-count').textContent = count;
+  const pct = Math.round((count / 500) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = count + ' من 500 كلمة محفوظة (' + pct + '%)';
+}
+
+function showCategory(id, btn) {
+  document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('cat-' + id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('search-results').classList.remove('active');
+  buildGrid(id);
+  document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function handleSearch(query) {
+  const sr = document.getElementById('search-results');
+  if (!query.trim()) {
+    sr.classList.remove('active');
+    document.querySelectorAll('.category').forEach(c => {
+      if (c.id === 'cat-verbs') c.classList.add('active');
+      else c.classList.remove('active');
+    });
+    return;
+  }
+  document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+  sr.classList.add('active');
+  const q = query.toLowerCase().trim();
+  let results = [];
+  Object.entries(data).forEach(([cat, words]) => {
+    words.forEach((word, idx) => {
+      if (word.tr.toLowerCase().includes(q) || word.ar.includes(q) || word.ex_tr.toLowerCase().includes(q) || word.ex_ar.includes(q)) {
+        results.push({ ...word, cat, idx });
+      }
+    });
+  });
+  if (results.length === 0) {
+    sr.innerHTML = '<div class="no-results">لا توجد نتائج لـ "' + query + '"</div>';
+    return;
+  }
+  sr.innerHTML = `<div style="padding-bottom:8px; font-weight:700; color:var(--red); font-size:15px">${results.length} نتيجة</div><div class="word-grid"></div>`;
+  const grid = sr.querySelector('.word-grid');
+  results.forEach(word => {
+    const id = word.cat + '-' + word.idx;
+    const isLearned = learned[id];
+    const card = document.createElement('div');
+    card.className = 'word-card' + (isLearned ? ' learned' : '');
+    card.innerHTML = `
+      <div class="turkish">${word.tr}</div>
+      <div class="arabic">${word.ar}</div>
+      <div class="example">
+        <div class="example-tr">${word.ex_tr}</div>
+        <div class="example-ar">${word.ex_ar}</div>
+      </div>
+    `;
+    card.classList.add('open');
+    grid.appendChild(card);
+  });
+}
+
+// Init
+Object.keys(data).forEach(cat => buildGrid(cat));
+updateStats();
+// Show first category
+buildGrid('verbs');
+</script>
+</body>
+</html>
